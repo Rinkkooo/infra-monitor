@@ -1,8 +1,8 @@
 import requests
 from datetime import datetime
 from pathlib import Path
-from config_loader import load_config
-from logger import write_log
+from src.config_loader import load_config
+from src.logger import write_log
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

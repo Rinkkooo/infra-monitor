@@ -3,10 +3,10 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from checks.system_monitor import main as run_system_monitor
-from checks.service_check import main as run_service_check
-from checks.ping_check import main as run_ping_check
-from checks.http_check import main as run_http_check
+from src.checks.system_monitor import main as run_system_monitor
+from src.checks.service_check import main as run_service_check
+from src.checks.ping_check import main as run_ping_check
+from src.checks.http_check import main as run_http_check
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
