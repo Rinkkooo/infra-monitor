@@ -34,3 +34,6 @@ jobs:
 
       - name: Run application
         run: python3 src/main.py
+
+      - name: Build Docker image
+        run: docker build -t infra-monitor
