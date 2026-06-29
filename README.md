@@ -4,36 +4,52 @@ A Python-based infrastructure monitoring toolkit for checking system resources, 
 
 ## Features
 
-- CPU, RAM, and disk usage monitoring
-- Running process/service checks
-- Ping/network availability checks
-- HTTP endpoint status checks
-- YAML-based configuration
-- Separate log files for each check
-- JSON report generation
-- Overall health calculation
-- CLI arguments for selective checks
+* CPU, RAM, and disk usage monitoring
+* Running process/service checks
+* Ping/network availability checks
+* HTTP endpoint status checks
+* YAML-based configuration
+* Separate log files for each check
+* JSON report generation
+* Overall health calculation
+* CLI arguments for selective checks
+* Docker support
+* GitHub Actions CI
+* Pytest tests
+* Ruff linting
 
 ## Tech Stack
 
-- Python
-- psutil
-- requests
-- PyYAML
-- argparse
-- JSON
-- YAML
+* Python
+* psutil
+* requests
+* PyYAML
+* argparse
+* pytest
+* Ruff
+* Docker
+* GitHub Actions
+* JSON
+* YAML
 
 ## Project Structure
 
 ```text
 infra-monitor/
+├── .github/
+│   └── workflows/
+│       └── python-check.yml
+├── tests/
+│   └── test_main.py
 ├── config.yaml
 ├── requirements.txt
 ├── README.md
+├── Dockerfile
+├── .gitignore
 ├── logs/
 ├── reports/
 └── src/
+    ├── __init__.py
     ├── main.py
     ├── config_loader.py
     ├── logger.py
@@ -44,14 +60,21 @@ infra-monitor/
         ├── service_check.py
         ├── ping_check.py
         └── http_check.py
+```
 
+## Installation
 
-Installation
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-Configuration
+```
 
-Example config.yaml:
+## Configuration
 
+Example `config.yaml`:
+
+```yaml
 hosts:
   - 8.8.8.8
   - 1.1.1.1
@@ -73,28 +96,43 @@ thresholds:
   ram_critical: 90
   disk_warning: 80
   disk_critical: 90
-Usage
+```
+
+## Usage
 
 Run all checks:
 
-python src/main.py
+```bash
+python -m src.main
+```
 
 Run only system check:
 
-python src/main.py --only system
+```bash
+python -m src.main --only system
+```
 
 Run only service check:
 
-python src/main.py --only service
+```bash
+python -m src.main --only service
+```
 
 Run only network check:
 
-python src/main.py --only network
+```bash
+python -m src.main --only network
+```
 
 Run only HTTP check:
 
-python src/main.py --only http
-Output Example
+```bash
+python -m src.main --only http
+```
+
+## Output Example
+
+```text
 Starting Infrastructure Monitoring Toolkit ...
 
 === SYSTEM REPORT ===
@@ -135,15 +173,20 @@ HTTP HEALTH: OK
 =====================
 OVERALL HEALTH: WARNING
 =====================
-Reports
+```
 
-The tool generates JSON reports in the reports/ directory:
+## Reports
 
+The tool generates JSON reports in the `reports/` directory:
+
+```text
 reports/final_report.json
 reports/system_report.json
+```
 
-Example final report:
+Example `final_report.json`:
 
+```json
 {
     "timestamp": "2026-06-20 18:30:00",
     "overall_health": "WARNING",
@@ -151,26 +194,35 @@ Example final report:
         {
             "name": "system",
             "health": "WARNING",
-            "details": {}
+            "details": {
+                "CPU": {
+                    "value": 37.4,
+                    "status": "OK"
+                },
+                "RAM": {
+                    "value": 81.1,
+                    "status": "WARNING"
+                },
+                "DISK": {
+                    "value": 32.1,
+                    "status": "OK"
+                }
+            }
         }
     ]
 }
-Logs
+```
 
-Each check writes logs to the logs/ directory:
+## Logs
 
+Each check writes logs to the `logs/` directory:
+
+```text
 logs/system_monitor.log
 logs/service_check.log
 logs/ping.log
 logs/http_check.log
-Roadmap
-Docker support
-Linux systemd service support
-Telegram alerting
-Webhook notifications
-Prometheus metrics export
-Grafana dashboard
-
+```
 
 ## Docker Usage
 
@@ -178,35 +230,99 @@ Build the Docker image:
 
 ```bash
 docker build -t infra-monitor .
+```
 
 Run all checks:
 
+```bash
 docker run --rm infra-monitor
+```
 
 Run only HTTP check:
 
-docker run --rm infra-monitor python src/main.py --only http
+```bash
+docker run --rm infra-monitor python -m src.main --only http
+```
 
 Run only system check:
 
-docker run --rm infra-monitor python src/main.py --only system
+```bash
+docker run --rm infra-monitor python -m src.main --only system
+```
 
 Note: service/process checks inside Docker inspect processes inside the container, not the host operating system.
 
+## Testing
+
+Run tests:
+
+```bash
+python -m pytest
+```
+
+## Linting
+
+Run Ruff lint check:
+
+```bash
+python -m ruff check src tests
+```
+
+Automatically fix simple Ruff issues:
+
+```bash
+python -m ruff check src tests --fix
+```
+
+## CI/CD
+
+This project uses GitHub Actions to automatically check the code on every push and pull request to the `main` branch.
+
+The CI pipeline includes:
+
+* Installing Python dependencies
+* Running Ruff lint checks
+* Checking Python syntax
+* Running pytest tests
+* Running the application
+* Building the Docker image
+
+Workflow file:
+
+```text
+.github/workflows/python-check.yml
+```
 
 ## Project Status
 
-Current version: v0.3
+Current version: v0.5
 
 Implemented:
 
-- Modular check structure
-- YAML configuration
-- Logging
-- JSON reports
-- CLI arguments
-- Docker support
+* Modular check structure
+* YAML configuration
+* Logging
+* JSON reports
+* CLI arguments
+* Docker support
+* GitHub repository
+* GitHub Actions CI
+* Pytest tests
+* Ruff linting
 
 ## Learning Goals
 
-This project is used to practice Python automation, infrastructure monitoring, Git, Docker, and DevOps fundamentals.
+This project is used to practice Python automation, infrastructure monitoring, Git, Docker, CI/CD, and DevOps fundamentals.
+
+## Roadmap
+
+* Linux systemd service support
+* Scheduled runs with cron
+* Telegram alerting
+* Webhook notifications
+* Prometheus metrics export
+* Grafana dashboard
+* Deployment to VPS
+
+```
+```
