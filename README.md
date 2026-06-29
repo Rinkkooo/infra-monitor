@@ -324,5 +324,28 @@ This project is used to practice Python automation, infrastructure monitoring, G
 * Grafana dashboard
 * Deployment to VPS
 
-```
-```
+## Scheduled Run with Cron
+
+The monitoring toolkit can be executed automatically on Linux using `cron`.
+
+Example: run all checks every hour using Docker:
+
+```cron
+0 * * * * docker run --rm infra-monitor
+
+Example: run only HTTP checks every 15 minutes:
+*/15 * * * * docker run --rm infra-monitor python -m src.main --only http
+
+Example: run all checks and save output to a log file:
+0 * * * * docker run --rm infra-monitor >> ~/infra-monitor-cron.log 2>&1
+
+Cron format:
+minute hour day month weekday command
+
+Examples:
+*/5 * * * *     every 5 minutes
+0 * * * *       every hour
+0 9 * * *       every day at 09:00
+0 */2 * * *     every 2 hours
+
+Note: when running inside Docker, service/process checks inspect processes inside the container, not the host operating system.
