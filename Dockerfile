@@ -11,6 +11,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY config.yaml .
+COPY config.docker.yaml .
 COPY src ./src
 
-CMD ["python", "-m", "src.main"]
+CMD ["python", "-m", "src.main", "--config", "config.docker.yaml"]

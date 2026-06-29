@@ -7,6 +7,7 @@ from src.checks.system_monitor import main as run_system_monitor
 from src.checks.service_check import main as run_service_check
 from src.checks.ping_check import main as run_ping_check
 from src.checks.http_check import main as run_http_check
+from src.config_loader import set_config_file
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,12 @@ def parse_args():
         help="Run only selected check"
     )
 
+    parser.add_argument(
+        "--config",
+        default="config.yaml",
+        help="Path to config file"
+    )
+
     return parser.parse_args()
 
 
@@ -50,6 +57,7 @@ def main():
     print("Starting Infrastructure Monitoring Toolkit ...")
 
     args = parse_args()
+    set_config_file(args.config)
     checks = []
 
     if args.only in ["system", "all"]:
