@@ -206,3 +206,7 @@ Implemented:
 - JSON reports
 - CLI arguments
 - Docker support
+
+## Learning Goals
+
+This project is used to practice Python automation, infrastructure monitoring, Git, Docker, and DevOps fundamentals.
