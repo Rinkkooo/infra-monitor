@@ -192,3 +192,17 @@ Run only system check:
 docker run --rm infra-monitor python src/main.py --only system
 
 Note: service/process checks inside Docker inspect processes inside the container, not the host operating system.
+
+
+## Project Status
+
+Current version: v0.3
+
+Implemented:
+
+- Modular check structure
+- YAML configuration
+- Logging
+- JSON reports
+- CLI arguments
+- Docker support
