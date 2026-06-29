@@ -30,7 +30,7 @@ jobs:
         run: python3 -m pip install -r requirements.txt
 
       - name: Check Python syntax
-        run: pythom3 -m compileall src
+        run: python3 -m compileall src
 
       - name: Run application
         run: python3 src/main.py
