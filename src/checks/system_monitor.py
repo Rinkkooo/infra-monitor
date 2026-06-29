@@ -3,9 +3,9 @@ import platform
 import psutil
 from datetime import datetime
 from pathlib import Path
-from alert_manager import send_alert
-from config_loader import load_config
-from logger import write_log as write_log_ile
+from src.alert_manager import send_alert
+from src.config_loader import load_config
+from src.logger import write_log as write_log_ile
 
 
 LOG_DIR = Path("logs")

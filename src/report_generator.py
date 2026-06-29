@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from checks.system_monitor import collect_metrics, get_status, load_config
+from src.checks.system_monitor import collect_metrics, get_status, load_config
 
 
 REPORT_DIR = Path("reports")

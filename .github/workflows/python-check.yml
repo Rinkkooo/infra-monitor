@@ -33,7 +33,7 @@ jobs:
         run: python3 -m compileall src
 
       - name: Run application
-        run: python3 src/main.py
+        run: python3 -m src.main
 
       - name: Build Docker image
         run: docker build -t infra-monitor .
