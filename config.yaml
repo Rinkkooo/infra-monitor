@@ -1,0 +1,23 @@
+hosts:
+  - 8.8.8.8
+  - cis.bccipmt.com
+  - 1.1.1.1
+  - google.com
+
+thresholds:
+  cpu_warning: 70
+  cpu_critical: 90
+  ram_warning: 80
+  ram_critical: 90
+  disk_warning: 80
+  disk_critical: 90
+
+services:
+  - explorer.exe
+  - pythoN.exe
+  - Chrome.exe
+
+http:
+  - https://google.com
+  - https://github.com
+  - https://cis.bccipmt.com
