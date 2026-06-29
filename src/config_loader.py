@@ -31,3 +31,6 @@ def load_config():
 def get_config_section(section_name, default = None):
     config = load_config()
     return config.get(section_name, default)
+
+def get_config_path():
+    return CONFIG_PATH
