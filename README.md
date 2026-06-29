@@ -349,3 +349,6 @@ Examples:
 0 */2 * * *     every 2 hours
 
 Note: when running inside Docker, service/process checks inspect processes inside the container, not the host operating system.
+
+Note: Cron execution was tested in WSL Ubuntu with Docker Desktop WSL integration enabled.
+For WSL usage, Docker Desktop must be running and WSL integration must be enabled for the Ubuntu distribution.
