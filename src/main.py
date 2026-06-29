@@ -8,6 +8,7 @@ from src.checks.service_check import main as run_service_check
 from src.checks.ping_check import main as run_ping_check
 from src.checks.http_check import main as run_http_check
 from src.config_loader import set_config_file
+from src.config_loader import get_config_path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +59,7 @@ def main():
 
     args = parse_args()
     set_config_file(args.config)
+    print(f"Using config:  {get_config_path().name}")
     checks = []
 
     if args.only in ["system", "all"]:
