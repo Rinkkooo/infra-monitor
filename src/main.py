@@ -1,0 +1,88 @@
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+from checks.system_monitor import main as run_system_monitor
+from checks.service_check import main as run_service_check
+from checks.ping_check import main as run_ping_check
+from checks.http_check import main as run_http_check
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+REPORT_DIR = PROJECT_ROOT / "reports"
+FINAL_REPORT_FILE = REPORT_DIR / "final_report.json"
+
+
+def get_overall_health(statuses):
+    if "CRITICAL" in statuses:
+        return "CRITICAL"
+
+    if "WARNING" in statuses:
+        return "WARNING"
+
+    return "OK"
+
+
+def save_final_report(report):
+    REPORT_DIR.mkdir(exist_ok=True)
+
+    with open(FINAL_REPORT_FILE, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4, ensure_ascii=False)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Infrastructure Monitoring Toolkit"
+    )
+
+    parser.add_argument(
+        "--only",
+        choices=["system", "service", "network", "http", "all"],
+        default="all",
+        help="Run only selected check"
+    )
+
+    return parser.parse_args()
+
+
+def main():
+    print("Starting Infrastructure Monitoring Toolkit ...")
+
+    args = parse_args()
+    checks = []
+
+    if args.only in ["system", "all"]:
+        checks.append(run_system_monitor())
+
+    if args.only in ["service", "all"]:
+        checks.append(run_service_check())
+
+    if args.only in ["network", "all"]:
+        checks.append(run_ping_check())
+
+    if args.only in ["http", "all"]:
+        checks.append(run_http_check())
+
+    if not checks:
+        print("[ERROR] No checks were executed")
+        return
+
+    statuses = [check["health"] for check in checks]
+    overall_health = get_overall_health(statuses)
+
+    final_report = {
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "overall_health": overall_health,
+        "checks": checks
+    }
+
+    save_final_report(final_report)
+
+    print("\n=====================")
+    print(f"OVERALL HEALTH: {overall_health}")
+    print("=====================")
+
+
+if __name__ == "__main__":
+    main()
