@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: python3 -m pip install -r requirements.txt
 
+      - name: Run Ruff
+        run: python -m tuff check src tests
+
       - name: Check Python syntax
         run: python3 -m compileall src
 

@@ -2,3 +2,4 @@ psutil
 pyyaml
 requests
 pytest
+ruff
