@@ -24,5 +24,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Check Python syntax
+        run: pythom -m compileall src
+
       - name: Run application
         run: python src/main.py
