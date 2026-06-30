@@ -1,6 +1,5 @@
 hosts:
   - 8.8.8.8
-  - cis.bccipmt.com
   - 1.1.1.1
   - google.com
 
@@ -14,10 +13,10 @@ thresholds:
 
 services:
   - explorer.exe
-  - pythoN.exe
-  - Chrome.exe
+  - python.exe
+  - chrome.exe
 
 http:
   - https://google.com
   - https://github.com
-  - https://cis.bccipmt.com
+  - https://example.com

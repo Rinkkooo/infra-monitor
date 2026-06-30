@@ -1,21 +1,24 @@
 import argparse
-from ast import arg
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 
-from src.checks.system_monitor import main as run_system_monitor
-from src.checks.service_check import main as run_service_check
-from src.checks.ping_check import main as run_ping_check
 from src.checks.http_check import main as run_http_check
-from src.config_loader import set_config_file
-from src.config_loader import get_config_path
+from src.checks.ping_check import main as run_ping_check
+from src.checks.service_check import main as run_service_check
+from src.checks.system_monitor import main as run_system_monitor
+from src.config_loader import get_config_path, set_config_file
 from src.telegram_alert import send_telegram_message
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REPORT_DIR = PROJECT_ROOT / "reports"
 FINAL_REPORT_FILE = REPORT_DIR / "final_report.json"
+EXIT_CODES = {
+    "OK": 0,
+    "WARNING": 1,
+    "CRITICAL": 2,
+}
 
 
 def get_overall_health(statuses):
@@ -53,6 +56,18 @@ def parse_args():
         help="Path to config file"
     )
 
+    parser.add_argument(
+        "--no-alerts",
+        action="store_true",
+        help="Do not send Telegram alerts"
+    )
+
+    parser.add_argument(
+        "--fail-on-alert",
+        action="store_true",
+        help="Return a non-zero exit code for WARNING or CRITICAL results"
+    )
+
     return parser.parse_args()
 
 
@@ -61,7 +76,7 @@ def main():
 
     args = parse_args()
     set_config_file(args.config)
-    print(f"Using config:  {get_config_path().name}")
+    print(f"Using config: {get_config_path().name}")
     checks = []
 
     if args.only in ["system", "all"]:
@@ -91,7 +106,7 @@ def main():
 
     save_final_report(final_report)
 
-    if overall_health in ["WARNING", "CRITICAL"]:
+    if overall_health in ["WARNING", "CRITICAL"] and not args.no_alerts:
         message = (
             f"Infra Monitor Alert\n"
             f"Status: {overall_health}\n"
@@ -101,11 +116,15 @@ def main():
 
         send_telegram_message(message)
 
-
     print("\n=====================")
     print(f"OVERALL HEALTH: {overall_health}")
     print("=====================")
 
+    if args.fail_on_alert:
+        return EXIT_CODES[overall_health]
+
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

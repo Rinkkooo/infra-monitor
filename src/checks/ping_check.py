@@ -1,12 +1,9 @@
 import platform
 import subprocess
 from datetime import datetime
-from pathlib import Path
+
 from src.config_loader import load_config
 from src.logger import write_log
-
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def ping(host):
@@ -24,12 +21,14 @@ def ping(host):
 
     return result.returncode == 0
 
+
 def get_network_health(results):
     for status in results.values():
         if status == "DOWN":
             return "WARNING"
 
     return "OK"
+
 
 def check_hosts(hosts):
     results = {}
@@ -38,6 +37,14 @@ def check_hosts(hosts):
         results[host] = "UP" if ping(host) else "DOWN"
 
     return results
+
+
+def normalize_hosts(hosts):
+    if not isinstance(hosts, list):
+        raise ValueError("config.yaml must contain a hosts list")
+
+    return [str(host).strip() for host in hosts if str(host).strip()]
+
 
 def show_results(results):
     print("\n=== NETWORK CHECK ===\n")
@@ -48,7 +55,7 @@ def show_results(results):
         message = f"[{timestamp}] {host} -> {status}"
 
         print(f"{host:<25} {status}")
-        write_log("ping_log", message)
+        write_log("ping.log", message)
 
     network_health = get_network_health(results)
 
@@ -60,17 +67,16 @@ def show_results(results):
 
 def main():
     config = load_config()
-    hosts = config.get("hosts", [])
-
-    if not isinstance(hosts, list):
-        raise ValueError("config.yaml must contain a hosts list")
-
-    hosts = [str(host).strip() for host in hosts]
-    hosts = [host for host in hosts if host]
+    hosts = normalize_hosts(config.get("hosts", []))
 
     if not hosts:
-        print("[ERROR] No hosts found in config.yaml")
-        return "WARNING"
+        print("[WARNING] No hosts found in config.yaml")
+        return {
+            "name": "network",
+            "health": "WARNING",
+            "details": {},
+            "error": "No hosts configured",
+        }
 
     results = check_hosts(hosts)
     show_results(results)

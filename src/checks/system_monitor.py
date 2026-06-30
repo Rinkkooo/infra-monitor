@@ -1,15 +1,13 @@
 import json
 import platform
-import psutil
 from datetime import datetime
 from pathlib import Path
+
+import psutil
+
 from src.alert_manager import send_alert
 from src.config_loader import load_config
-from src.logger import write_log as write_log_ile
-
-
-LOG_DIR = Path("logs")
-LOG_FILE = LOG_DIR / "system_monitor.log"
+from src.logger import write_log as append_log
 
 REPORT_DIR = Path("reports")
 REPORT_FILE = REPORT_DIR / "system_report.json"
@@ -18,8 +16,10 @@ REPORT_FILE = REPORT_DIR / "system_report.json"
 def get_status(value, warning, critical):
     if value >= critical:
         return "CRITICAL"
-    elif value >= warning:
+
+    if value >= warning:
         return "WARNING"
+
     return "OK"
 
 
@@ -88,11 +88,10 @@ def show_report(report):
 
 
 def write_log(report):
-    write_log_ile(
+    append_log(
         "system_monitor.log",
         json.dumps(report, ensure_ascii=False)
     )
-        
 
 
 def save_json_report(report):
@@ -116,9 +115,9 @@ def main():
     save_json_report(report)
 
     return {
-    "name": "system",
-    "health": report["system_health"],
-    "details": report["metrics"]
+        "name": "system",
+        "health": report["system_health"],
+        "details": report["metrics"],
     }
 
 
