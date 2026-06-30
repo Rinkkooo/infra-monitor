@@ -297,3 +297,19 @@ scripts.
 - Add webhook alert provider
 - Add systemd deployment example for Linux hosts
 - Add coverage reporting in CI
+
+## Scheduled execution with cron
+
+The project can be executed on schedule using cron inside WSL or Linux.
+
+Example: run monitoring every 15 minutes:
+
+```cron
+*/15 * * * * cd /mnt/c/Users/User/Documents/petproj/infra-monitor && docker compose run --rm monitor >> ~/infra-monitor-cron.log 2>&1
+
+Example: run backup every day at midnight:
+0 0 * * * cd /mnt/c/Users/User/Documents/petproj/infra-monitor && docker compose run --rm backup >> ~/infra-monitor-backup.log 2>&1
+
+Check cron logs
+tail -n 80 ~/infra-monitor-cron.log
+tail -n 80 ~/infra-monitor-backup.log
