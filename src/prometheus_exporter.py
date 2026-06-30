@@ -25,7 +25,7 @@ def load_final_report():
     if not FINAL_REPORT_FILE.exists():
         return None
 
-    with open(FINAL_REPORT_FILE, "r", encoding="utf-8") as file:
+    with open(FINAL_REPORT_FILE, encoding="utf-8") as file:
         return json.load(file)
 
 
