@@ -1,4 +1,5 @@
 import argparse
+from ast import arg
 import json
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +10,7 @@ from src.checks.ping_check import main as run_ping_check
 from src.checks.http_check import main as run_http_check
 from src.config_loader import set_config_file
 from src.config_loader import get_config_path
+from src.telegram_alert import send_telegram_message
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +90,17 @@ def main():
     }
 
     save_final_report(final_report)
+
+    if overall_health in ["WARNING", "CRITICAL"]:
+        message = (
+            f"Infra Monitor Alert\n"
+            f"Status: {overall_health}\n"
+            f"Config: {args.config}\n"
+            f"Time: {final_report['timestamp']}"
+        )
+
+        send_telegram_message(message)
+
 
     print("\n=====================")
     print(f"OVERALL HEALTH: {overall_health}")
