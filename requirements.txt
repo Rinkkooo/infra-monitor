@@ -2,3 +2,6 @@ psutil
 pyyaml
 requests
 python-dotenv
+prometheus-client
+fastapi
+uvicorn

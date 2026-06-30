@@ -313,3 +313,25 @@ Example: run backup every day at midnight:
 Check cron logs
 tail -n 80 ~/infra-monitor-cron.log
 tail -n 80 ~/infra-monitor-backup.log
+
+
+## Prometheus Exporter
+
+The project includes a basic Prometheus-compatible metrics exporter.
+
+Run exporter locally:
+
+```bash
+python -m uvicorn src.prometheus_exporter:app --host 0.0.0.0 --port 8000
+
+Available endpoints:
+
+http://localhost:8000/
+http://localhost:8000/metrics
+
+Metric values:
+
+0  = OK
+1  = WARNING
+2  = CRITICAL
+-1 = NO DATA
