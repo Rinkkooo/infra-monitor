@@ -4,7 +4,6 @@ from pathlib import Path
 from fastapi import FastAPI, Response
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FINAL_REPORT_FILE = PROJECT_ROOT / "reports" / "final_report.json"
 
