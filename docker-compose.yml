@@ -1,0 +1,33 @@
+services:
+  monitor:
+    build: .
+    image: infra-monitor
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app?reports
+      - ./backupts:/app/backups
+    command: python -m src.main --config config.docker.yaml
+
+  monitor-http:
+    build: .
+    image: infra-monitor
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./backups:/app/backups
+    command: python -m src.main --config config.docker.yaml --only http
+
+  backup:
+    build: .
+    image: infra-monitor
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./backups:/app/backups
+    command: python -m src.backup_manager
