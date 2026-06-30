@@ -1,11 +1,9 @@
-import requests
 from datetime import datetime
-from pathlib import Path
+
+import requests
+
 from src.config_loader import load_config
 from src.logger import write_log
-
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def check_url(url):
@@ -14,10 +12,10 @@ def check_url(url):
         if 200 <= response.status_code < 400:
             return "UP"
     except requests.exceptions.RequestException:
-        print("DOWN")
-
+        return "DOWN"
 
     return "BAD_STATUS"
+
 
 def check_urls(urls):
     results = {}
@@ -27,15 +25,24 @@ def check_urls(urls):
 
     return results
 
+
 def get_http_health(results):
     for status in results.values():
         if status in ["DOWN", "BAD_STATUS"]:
             return "WARNING"
-    
+
     return "OK"
 
+
+def normalize_urls(urls):
+    if not isinstance(urls, list):
+        raise ValueError("config.yaml must contain a http list")
+
+    return [str(url).strip() for url in urls if str(url).strip()]
+
+
 def show_results(results):
-    print("\n===HTTP CHECK===\n")
+    print("\n=== HTTP CHECK ===\n")
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -47,24 +54,24 @@ def show_results(results):
 
     http_health = get_http_health(results)
 
-    print("\n ---------------")
-    print(f"HTTP HEALTH:  {http_health}")
+    print("\n---------------")
+    print(f"HTTP HEALTH: {http_health}")
 
     write_log("http_check.log", f"[{timestamp}] HTTP HEALTH -> {http_health}")
-    
+
+
 def main():
     config = load_config()
-    urls = config.get("http", [])
-
-    if not isinstance(urls, list):
-        raise ValueError("config.yaml must contain a http list")
-
-    urls = [str(url).strip() for url in urls]
-    urls = [url for url in urls if url]
+    urls = normalize_urls(config.get("http", []))
 
     if not urls:
-        print("[ERROR] No URLs found in config.yaml")
-        return "WARNING"
+        print("[WARNING] No URLs found in config.yaml")
+        return {
+            "name": "http",
+            "health": "WARNING",
+            "details": {},
+            "error": "No URLs configured",
+        }
 
     results = check_urls(urls)
     show_results(results)

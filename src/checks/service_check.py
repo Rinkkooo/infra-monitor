@@ -1,12 +1,9 @@
-import psutil
 from datetime import datetime
-from pathlib import Path
+
+import psutil
+
 from src.config_loader import load_config
 from src.logger import write_log
-
-
-LOG_DIR = Path("logs")
-LOG_FILE = LOG_DIR / "service_check.log"
 
 
 def get_running_processes():
@@ -14,9 +11,8 @@ def get_running_processes():
 
     for process in psutil.process_iter(["name"]):
         try:
-            process_name = process.info["name"]
-
-            if process.name():
+            process_name = process.info.get("name")
+            if process_name:
                 processes.append(process_name.lower())
 
         except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -67,9 +63,27 @@ def get_service_health(results):
 
     return "OK"
 
+
+def normalize_services(services):
+    if not isinstance(services, list):
+        raise ValueError("config.yaml must contain a services list")
+
+    return [str(service).strip() for service in services if str(service).strip()]
+
+
 def main():
     config = load_config()
-    services = config.get("services", [])
+    services = normalize_services(config.get("services", []))
+
+    if not services:
+        print("[WARNING] No services found in config.yaml")
+        return {
+            "name": "service",
+            "health": "WARNING",
+            "details": {},
+            "error": "No services configured",
+        }
+
     results = check_services(services)
     show_services(results)
 

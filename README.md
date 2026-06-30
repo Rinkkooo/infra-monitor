@@ -1,78 +1,88 @@
 # Infrastructure Monitoring Toolkit
 
-A Python-based infrastructure monitoring toolkit for checking system resources, running services, network availability, and HTTP endpoints.
+A Docker-ready Python CLI for lightweight infrastructure health checks.
+
+The toolkit collects local system metrics, checks running processes, verifies
+network reachability, probes HTTP endpoints, writes structured JSON reports, and
+can send Telegram alerts when the overall health is degraded.
 
 ## Features
 
-* CPU, RAM, and disk usage monitoring
-* Running process/service checks
-* Ping/network availability checks
-* HTTP endpoint status checks
-* YAML-based configuration
-* Separate log files for each check
-* JSON report generation
-* Overall health calculation
-* CLI arguments for selective checks
-* Docker support
-* GitHub Actions CI
-* Pytest tests
-* Ruff linting
+- CPU, RAM, and disk usage checks with configurable warning/critical thresholds
+- Process checks for required local services
+- Ping checks for hosts and DNS names
+- HTTP endpoint checks for 2xx/3xx responses
+- YAML-based configuration
+- JSON report generation
+- Per-check log files
+- Overall health aggregation: `OK`, `WARNING`, `CRITICAL`
+- Optional Telegram alerts via environment variables
+- CLI filters for running one check or the full suite
+- Docker support
+- GitHub Actions CI with Ruff, compile checks, pytest, and Docker build
+- Automated tests for health logic, config loading, and check behavior
 
 ## Tech Stack
 
-* Python
-* psutil
-* requests
-* PyYAML
-* argparse
-* pytest
-* Ruff
-* Docker
-* GitHub Actions
-* JSON
-* YAML
+- Python 3.12
+- psutil
+- requests
+- PyYAML
+- python-dotenv
+- pytest
+- Ruff
+- Docker
+- GitHub Actions
 
-## Project Structure
+## Architecture
 
 ```text
 infra-monitor/
-├── .github/
-│   └── workflows/
-│       └── python-check.yml
-├── tests/
-│   └── test_main.py
-├── config.yaml
-├── requirements.txt
-├── README.md
-├── Dockerfile
-├── .gitignore
-├── logs/
-├── reports/
-└── src/
-    ├── __init__.py
-    ├── main.py
-    ├── config_loader.py
-    ├── logger.py
-    ├── alert_manager.py
-    └── checks/
-        ├── __init__.py
-        ├── system_monitor.py
-        ├── service_check.py
-        ├── ping_check.py
-        └── http_check.py
+  .github/workflows/python-check.yml
+  src/
+    main.py
+    config_loader.py
+    logger.py
+    telegram_alert.py
+    alert_manager.py
+    checks/
+      system_monitor.py
+      service_check.py
+      ping_check.py
+      http_check.py
+  tests/
+    test_config_loader.py
+    test_http_check.py
+    test_main.py
+    test_ping_check.py
+    test_service_check.py
+    test_system_monitor.py
+  config.yaml
+  config.docker.yaml
+  Dockerfile
+  requirements.txt
+  requirements-dev.txt
+  pyproject.toml
 ```
 
 ## Installation
 
-Install dependencies:
+Create and activate a virtual environment, then install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+python -m pip install -r requirements-dev.txt
+```
+
+For runtime-only installation:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
 ## Configuration
 
-Example `config.yaml`:
+Edit `config.yaml`:
 
 ```yaml
 hosts:
@@ -83,6 +93,7 @@ hosts:
 http:
   - https://google.com
   - https://github.com
+  - https://example.com
 
 services:
   - explorer.exe
@@ -106,34 +117,46 @@ Run all checks:
 python -m src.main
 ```
 
-Run only system check:
+Run a single check:
 
 ```bash
 python -m src.main --only system
-```
-
-Run only service check:
-
-```bash
 python -m src.main --only service
-```
-
-Run only network check:
-
-```bash
 python -m src.main --only network
+python -m src.main --only http
 ```
 
-Run only HTTP check:
+Use a custom config file:
 
 ```bash
-python -m src.main --only http
+python -m src.main --config config.docker.yaml
+```
+
+Disable Telegram alerts for local tests or CI:
+
+```bash
+python -m src.main --no-alerts
+```
+
+Return non-zero exit codes for automation:
+
+```bash
+python -m src.main --fail-on-alert
+```
+
+Exit codes with `--fail-on-alert`:
+
+```text
+0  OK
+1  WARNING
+2  CRITICAL
 ```
 
 ## Output Example
 
 ```text
 Starting Infrastructure Monitoring Toolkit ...
+Using config: config.yaml
 
 === SYSTEM REPORT ===
 
@@ -146,76 +169,28 @@ SYSTEM HEALTH: WARNING
 
 === SERVICE CHECK ===
 
-explorer.exe         RUNNING
-python.exe           RUNNING
-chrome.exe           RUNNING
+explorer.exe          RUNNING
+python.exe            RUNNING
+chrome.exe            RUNNING
 
 ------------------
 SERVICE HEALTH: OK
-
-=== NETWORK CHECK ===
-
-8.8.8.8                  UP
-1.1.1.1                  UP
-google.com               UP
-
-------------------
-NETWORK HEALTH: OK
-
-=== HTTP CHECK ===
-
-https://google.com                  UP
-https://github.com                  UP
-
-------------------
-HTTP HEALTH: OK
 
 =====================
 OVERALL HEALTH: WARNING
 =====================
 ```
 
-## Reports
+## Reports And Logs
 
-The tool generates JSON reports in the `reports/` directory:
+Reports are written to `reports/`:
 
 ```text
 reports/final_report.json
 reports/system_report.json
 ```
 
-Example `final_report.json`:
-
-```json
-{
-    "timestamp": "2026-06-20 18:30:00",
-    "overall_health": "WARNING",
-    "checks": [
-        {
-            "name": "system",
-            "health": "WARNING",
-            "details": {
-                "CPU": {
-                    "value": 37.4,
-                    "status": "OK"
-                },
-                "RAM": {
-                    "value": 81.1,
-                    "status": "WARNING"
-                },
-                "DISK": {
-                    "value": 32.1,
-                    "status": "OK"
-                }
-            }
-        }
-    ]
-}
-```
-
-## Logs
-
-Each check writes logs to the `logs/` directory:
+Logs are written to `logs/`:
 
 ```text
 logs/system_monitor.log
@@ -224,35 +199,53 @@ logs/ping.log
 logs/http_check.log
 ```
 
-## Docker Usage
+Generated logs and reports are ignored by git.
 
-Build the Docker image:
+## Telegram Alerts
+
+Copy `.env.example` to `.env` and set:
+
+```env
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+TELEGRAM_CHAT_ID=your_telegram_chat_id
+```
+
+Alerts are sent when the overall status is `WARNING` or `CRITICAL`.
+
+## Docker
+
+Build the image:
 
 ```bash
 docker build -t infra-monitor .
 ```
 
-Run all checks:
+Run all checks with the Docker config:
 
 ```bash
 docker run --rm infra-monitor
 ```
 
-Run only HTTP check:
+Run a single check:
 
 ```bash
-docker run --rm infra-monitor python -m src.main --only http
+docker run --rm infra-monitor python -m src.main --config config.docker.yaml --only http
 ```
 
-Run only system check:
+Note: process checks inside Docker inspect processes inside the container, not
+the host operating system.
 
-```bash
-docker run --rm infra-monitor python -m src.main --only system
+## Scheduled Runs
+
+Example cron entries:
+
+```cron
+0 * * * * docker run --rm infra-monitor
+*/15 * * * * docker run --rm infra-monitor python -m src.main --config config.docker.yaml --only http --no-alerts
+0 * * * * docker run --rm infra-monitor >> ~/infra-monitor-cron.log 2>&1
 ```
 
-Note: service/process checks inside Docker inspect processes inside the container, not the host operating system.
-
-## Testing
+## Development
 
 Run tests:
 
@@ -260,95 +253,47 @@ Run tests:
 python -m pytest
 ```
 
-## Linting
-
-Run Ruff lint check:
+Run linting:
 
 ```bash
 python -m ruff check src tests
 ```
 
-Automatically fix simple Ruff issues:
+Auto-fix simple lint issues:
 
 ```bash
 python -m ruff check src tests --fix
 ```
 
-## CI/CD
+Run syntax checks:
 
-This project uses GitHub Actions to automatically check the code on every push and pull request to the `main` branch.
-
-The CI pipeline includes:
-
-* Installing Python dependencies
-* Running Ruff lint checks
-* Checking Python syntax
-* Running pytest tests
-* Running the application
-* Building the Docker image
-
-Workflow file:
-
-```text
-.github/workflows/python-check.yml
+```bash
+python -m compileall src
 ```
 
-## Project Status
+## CI
 
-Current version: v0.5
+The GitHub Actions pipeline runs on pushes and pull requests to `main`.
 
-Implemented:
+It performs:
 
-* Modular check structure
-* YAML configuration
-* Logging
-* JSON reports
-* CLI arguments
-* Docker support
-* GitHub repository
-* GitHub Actions CI
-* Pytest tests
-* Ruff linting
+- dependency installation
+- Ruff linting
+- Python syntax checks
+- pytest
+- application smoke test
+- Docker image build
 
-## Learning Goals
+## Portfolio Summary
 
-This project is used to practice Python automation, infrastructure monitoring, Git, Docker, CI/CD, and DevOps fundamentals.
+This project demonstrates Python automation, CLI design, YAML configuration,
+structured reporting, Docker packaging, CI/CD basics, and practical monitoring
+workflows that can be integrated with cron, CI jobs, or simple operations
+scripts.
 
 ## Roadmap
 
-* Linux systemd service support
-* Scheduled runs with cron
-* Telegram alerting
-* Webhook notifications
-* Prometheus metrics export
-* Grafana dashboard
-* Deployment to VPS
-
-## Scheduled Run with Cron
-
-The monitoring toolkit can be executed automatically on Linux using `cron`.
-
-Example: run all checks every hour using Docker:
-
-```cron
-0 * * * * docker run --rm infra-monitor
-
-Example: run only HTTP checks every 15 minutes:
-*/15 * * * * docker run --rm infra-monitor python -m src.main --only http
-
-Example: run all checks and save output to a log file:
-0 * * * * docker run --rm infra-monitor >> ~/infra-monitor-cron.log 2>&1
-
-Cron format:
-minute hour day month weekday command
-
-Examples:
-*/5 * * * *     every 5 minutes
-0 * * * *       every hour
-0 9 * * *       every day at 09:00
-0 */2 * * *     every 2 hours
-
-Note: when running inside Docker, service/process checks inspect processes inside the container, not the host operating system.
-
-Note: Cron execution was tested in WSL Ubuntu with Docker Desktop WSL integration enabled.
-For WSL usage, Docker Desktop must be running and WSL integration must be enabled for the Ubuntu distribution.
+- Add Prometheus metrics export
+- Add webhook alert provider
+- Add systemd deployment example for Linux hosts
+- Add coverage reporting in CI

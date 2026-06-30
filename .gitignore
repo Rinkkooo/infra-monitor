@@ -2,6 +2,10 @@ __pycache__/
 *.pyc
 logs/
 reports/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 .env

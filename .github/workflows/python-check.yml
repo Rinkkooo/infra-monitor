@@ -1,4 +1,4 @@
-name: Python Check
+name: Python CI
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  run-python-check:
+  test:
     runs-on: ubuntu-latest
 
     steps:
@@ -21,13 +21,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Chech py version
+      - name: Check Python version
         run: |
           python3 --version
           pip --version
 
       - name: Install dependencies
-        run: python3 -m pip install -r requirements.txt
+        run: python3 -m pip install -r requirements-dev.txt
 
       - name: Run Ruff
         run: python -m ruff check src tests
@@ -35,8 +35,11 @@ jobs:
       - name: Check Python syntax
         run: python3 -m compileall src
 
+      - name: Run tests
+        run: python -m pytest
+
       - name: Run application
-        run: python3 -m src.main
+        run: python3 -m src.main --no-alerts
 
       - name: Build Docker image
         run: docker build -t infra-monitor .

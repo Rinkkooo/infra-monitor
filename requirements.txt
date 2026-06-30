@@ -1,6 +1,4 @@
 psutil
 pyyaml
 requests
-pytest
-ruff
 python-dotenv
