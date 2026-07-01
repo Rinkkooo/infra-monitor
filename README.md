@@ -19,6 +19,9 @@ can send Telegram alerts when the overall health is degraded.
 - Optional Telegram alerts via environment variables
 - CLI filters for running one check or the full suite
 - Docker support
+- Docker Compose monitoring stack with Prometheus and Grafana
+- Prometheus-compatible metrics exporter
+- Automated backup command for logs and reports
 - GitHub Actions CI with Ruff, compile checks, pytest, and Docker build
 - Automated tests for health logic, config loading, and check behavior
 
@@ -32,6 +35,10 @@ can send Telegram alerts when the overall health is degraded.
 - pytest
 - Ruff
 - Docker
+- Docker Compose
+- Prometheus
+- Grafana
+- FastAPI
 - GitHub Actions
 
 ## Architecture
@@ -45,11 +52,16 @@ infra-monitor/
     logger.py
     telegram_alert.py
     alert_manager.py
+    backup_manager.py
+    prometheus_exporter.py
     checks/
       system_monitor.py
       service_check.py
       ping_check.py
       http_check.py
+  grafana/
+    provisioning/
+    dashboards/
   tests/
     test_config_loader.py
     test_http_check.py
@@ -59,6 +71,8 @@ infra-monitor/
     test_system_monitor.py
   config.yaml
   config.docker.yaml
+  docker-compose.yml
+  prometheus.yml
   Dockerfile
   requirements.txt
   requirements-dev.txt
@@ -235,14 +249,91 @@ docker run --rm infra-monitor python -m src.main --config config.docker.yaml --o
 Note: process checks inside Docker inspect processes inside the container, not
 the host operating system.
 
+## Docker Compose Stack
+
+Start the monitoring stack:
+
+```bash
+docker compose up --build
+```
+
+The stack includes:
+
+- `monitor`: runs the full monitoring command
+- `monitor-http`: runs only HTTP checks
+- `backup`: archives logs and reports
+- `exporter`: exposes Prometheus metrics on port `8000`
+- `prometheus`: scrapes the exporter on port `9090`
+- `grafana`: serves dashboards on port `3000`
+
+Useful URLs:
+
+```text
+Exporter:   http://localhost:8000/
+Metrics:    http://localhost:8000/metrics
+Prometheus: http://localhost:9090
+Grafana:    http://localhost:3000
+```
+
+Grafana is provisioned with a Prometheus datasource and an `Infra Monitor`
+dashboard.
+
+## Prometheus Metrics
+
+The exporter reads `reports/final_report.json` and exposes these metrics:
+
+```text
+infra_monitor_overall_health
+infra_monitor_check_status{check_name="system|service|network|http"}
+infra_monitor_report_age_seconds
+infra_monitor_system_metric_percent{metric="cpu|ram|disk"}
+```
+
+Health values:
+
+```text
+0   OK
+1   WARNING
+2   CRITICAL
+-1  NO DATA
+```
+
+Run the exporter locally:
+
+```bash
+python -m uvicorn src.prometheus_exporter:app --host 0.0.0.0 --port 8000
+```
+
+## Backups
+
+Create a backup of logs and reports:
+
+```bash
+python -m src.backup_manager
+```
+
+With Docker Compose:
+
+```bash
+docker compose run --rm backup
+```
+
+Backups are written to `backups/` and old archives are removed after seven days.
+
 ## Scheduled Runs
 
-Example cron entries:
+Example cron entries for Linux or WSL:
 
 ```cron
-0 * * * * docker run --rm infra-monitor
-*/15 * * * * docker run --rm infra-monitor python -m src.main --config config.docker.yaml --only http --no-alerts
-0 * * * * docker run --rm infra-monitor >> ~/infra-monitor-cron.log 2>&1
+*/15 * * * * cd /path/to/infra-monitor && docker compose run --rm monitor >> ~/infra-monitor-cron.log 2>&1
+0 0 * * * cd /path/to/infra-monitor && docker compose run --rm backup >> ~/infra-monitor-backup.log 2>&1
+```
+
+Check cron logs:
+
+```bash
+tail -n 80 ~/infra-monitor-cron.log
+tail -n 80 ~/infra-monitor-backup.log
 ```
 
 ## Development
@@ -287,51 +378,12 @@ It performs:
 ## Portfolio Summary
 
 This project demonstrates Python automation, CLI design, YAML configuration,
-structured reporting, Docker packaging, CI/CD basics, and practical monitoring
-workflows that can be integrated with cron, CI jobs, or simple operations
-scripts.
+structured reporting, Docker packaging, CI/CD basics, Prometheus metrics,
+Grafana dashboards, and practical monitoring workflows that can be integrated
+with cron, CI jobs, or simple operations scripts.
 
 ## Roadmap
 
-- Add Prometheus metrics export
 - Add webhook alert provider
 - Add systemd deployment example for Linux hosts
 - Add coverage reporting in CI
-
-## Scheduled execution with cron
-
-The project can be executed on schedule using cron inside WSL or Linux.
-
-Example: run monitoring every 15 minutes:
-
-```cron
-*/15 * * * * cd /mnt/c/Users/User/Documents/petproj/infra-monitor && docker compose run --rm monitor >> ~/infra-monitor-cron.log 2>&1
-
-Example: run backup every day at midnight:
-0 0 * * * cd /mnt/c/Users/User/Documents/petproj/infra-monitor && docker compose run --rm backup >> ~/infra-monitor-backup.log 2>&1
-
-Check cron logs
-tail -n 80 ~/infra-monitor-cron.log
-tail -n 80 ~/infra-monitor-backup.log
-
-
-## Prometheus Exporter
-
-The project includes a basic Prometheus-compatible metrics exporter.
-
-Run exporter locally:
-
-```bash
-python -m uvicorn src.prometheus_exporter:app --host 0.0.0.0 --port 8000
-
-Available endpoints:
-
-http://localhost:8000/
-http://localhost:8000/metrics
-
-Metric values:
-
-0  = OK
-1  = WARNING
-2  = CRITICAL
--1 = NO DATA
