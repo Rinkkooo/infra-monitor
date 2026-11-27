@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.venv/
+venv/
+logs/
+reports/
+backups/
+backupts/
+prometheus-data/
+grafana-data/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
