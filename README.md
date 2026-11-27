@@ -19,7 +19,7 @@ python -m src.main --no-alerts
 
 For the Docker monitoring stack, first copy `.env.example` to `.env`. Leave the Telegram values empty unless you explicitly want notifications. Start the stack with `docker compose up --build` and open Grafana at `http://localhost:3000`.
 
-The stack is intended for a trusted local development environment. The Compose configuration publishes ports on all interfaces by default; do not expose it directly to the internet. Container-based system and process checks do not represent unrestricted host monitoring. Monitoring commands run once; use the documented scheduling example for recurring checks.
+The Compose stack publishes its ports on loopback. If a local port is in use, set `EXPORTER_PORT`, `PROMETHEUS_PORT` or `GRAFANA_PORT` in `.env`. Container-based system and process checks describe the container environment. Monitoring commands run once. The scheduling example below runs them periodically.
 
 ## Features
 
