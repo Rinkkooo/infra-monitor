@@ -1,10 +1,25 @@
 # Infrastructure Monitoring Toolkit
 
+![Python CI](https://github.com/Rinkkooo/infra-monitor/actions/workflows/python-check.yml/badge.svg)
+
 A Docker-ready Python CLI for lightweight infrastructure health checks.
 
 The toolkit collects local system metrics, checks running processes, verifies
 network reachability, probes HTTP endpoints, writes structured JSON reports, and
 can send Telegram alerts when the overall health is degraded.
+
+## Quick start
+
+With Python 3.12, create and activate a virtual environment, then run:
+
+```bash
+python -m pip install -r requirements.txt
+python -m src.main --no-alerts
+```
+
+For the Docker monitoring stack, first copy `.env.example` to `.env`. Leave the Telegram values empty unless you explicitly want notifications. Start the stack with `docker compose up --build` and open Grafana at `http://localhost:3000`.
+
+The stack is intended for a trusted local development environment. The Compose configuration publishes ports on all interfaces by default; do not expose it directly to the internet. Container-based system and process checks do not represent unrestricted host monitoring. Monitoring commands run once; use the documented scheduling example for recurring checks.
 
 ## Features
 
@@ -81,12 +96,15 @@ infra-monitor/
 
 ## Installation
 
-Create and activate a virtual environment, then install dependencies:
+Create and activate a virtual environment before installing dependencies. For example, on Linux or WSL:
 
 ```bash
 python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ```
+
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` instead.
 
 For runtime-only installation:
 
